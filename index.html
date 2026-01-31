@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Message for Likitha</title>
+    <style>
+        :root {
+            --pista-light: #f1f8e9;
+            --pista-main: #c5e1a5;
+            --pista-dark: #7cb342;
+            --forest: #33691e;
+            --petal-pink: #f8bbd0;
+            --petal-rose: #f06292;
+            --cream: #fafafa;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--pista-light);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: var(--forest);
+        }
+
+        /* Flower Garden Background */
+        .garden {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .flower {
+            position: absolute;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: sway 6s ease-in-out infinite;
+        }
+
+        .petal {
+            position: absolute;
+            background: var(--petal-pink);
+            border-radius: 50% 50% 0 50%;
+            width: 20px;
+            height: 20px;
+        }
+
+        .center {
+            width: 12px;
+            height: 12px;
+            background: #ffd54f;
+            border-radius: 50%;
+            z-index: 2;
+        }
+
+        @keyframes sway {
+            0%, 100% { transform: rotate(-5deg) translateY(0); }
+            50% { transform: rotate(5deg) translateY(-10px); }
+        }
+
+        /* Content Container */
+        .container {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            text-align: center;
+            padding: 20px;
+        }
+
+        #intro {
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
+            line-height: 1.5;
+            min-height: 3em;
+            transition: opacity 0.5s ease;
+        }
+
+        /* Envelope UI */
+        .envelope-container {
+            width: 280px;
+            height: 200px;
+            position: relative;
+            cursor: pointer;
+            perspective: 1000px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease, transform 1s ease;
+            pointer-events: none;
+        }
+
+        .envelope-container.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: all;
+        }
+
+        .envelope {
+            width: 100%;
+            height: 100%;
+            background: var(--pista-dark);
+            border-radius: 0 0 10px 10px;
+            position: relative;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 140px solid transparent;
+            border-right: 140px solid transparent;
+            border-top: 110px solid var(--pista-main);
+            transform-origin: top;
+            transition: transform 0.6s ease;
+            z-index: 5;
+        }
+
+        .envelope.open .flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .mail-label {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-weight: bold;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            pointer-events: none;
+        }
+
+        /* Letter Inside */
+        .letter {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            right: 10px;
+            height: 80%;
+            background: var(--cream);
+            border-radius: 5px;
+            padding: 20px;
+            box-sizing: border-box;
+            transition: transform 0.8s ease;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .envelope.open .letter {
+            transform: translateY(-130px);
+            height: 280px;
+            z-index: 6;
+        }
+
+        .letter-content {
+            opacity: 0;
+            transition: opacity 0.5s 0.6s;
+            pointer-events: none;
+        }
+
+        .envelope.open .letter-content {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .question {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: var(--forest);
+        }
+
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        #yesBtn {
+            background-color: var(--forest);
+            color: white;
+        }
+
+        #noBtn {
+            background-color: var(--petal-pink);
+            color: var(--forest);
+            position: relative;
+        }
+
+        /* Popups for "No" */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            width: 85%;
+            max-width: 350px;
+            text-align: center;
+            border: 4px solid var(--pista-main);
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Thank You Screen */
+        #thankYouLayer {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .huge-thanks {
+            font-size: 3.5rem;
+            color: var(--forest);
+            font-weight: 900;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.1);
+            margin: 0;
+        }
+
+        /* Success Card (Save the Date) */
+        #successCard {
+            display: none;
+            background: white;
+            padding: 40px 20px;
+            border-radius: 30px;
+            border: 6px solid var(--pista-main);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 400px;
+            animation: slideUp 1s ease-out;
+        }
+
+        .save-date-title {
+            color: var(--pista-dark);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .details-box {
+            text-align: left;
+            background: var(--pista-light);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border-left: 5px solid var(--pista-dark);
+        }
+
+        .details-box p {
+            margin: 10px 0;
+            font-size: 1.05rem;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(100px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    </style>
+</head>
+<body>
+
+    <div class="garden" id="flowerGarden"></div>
+
+    <!-- Intro and Envelope Layer -->
+    <div class="container" id="interactionLayer">
+        <h1 id="intro"></h1>
+
+        <div class="envelope-container" id="envContainer" onclick="openEnvelope()">
+            <div class="envelope" id="env">
+                <div class="flap"></div>
+                <div class="mail-label">YOU HAVE MAIL</div>
+                <div class="letter">
+                    <div class="letter-content">
+                        <div class="question">Will you be my Valentine, Likitha?</div>
+                        <div class="btn-group">
+                            <button id="yesBtn" onclick="onYes(event)">YES</button>
+                            <button id="noBtn" onclick="onNo(event)">NO</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mid-way Thank You Layer -->
+    <div class="container" id="thankYouLayer">
+        <h1 class="huge-thanks">THANK YOUUUU!!!!</h1>
+        <p style="font-size: 1.5rem; margin-top: 20px;">I'm the luckiest guy ever! 🥰</p>
+    </div>
+
+    <!-- Final Success Card (Save the Date) -->
+    <div class="container" id="successLayer" style="display:none;">
+        <div id="successCard">
+            <h2 class="save-date-title">Save the Date</h2>
+            <div class="details-box">
+                <p><strong>📅 Date:</strong> 12th Thu or 13th Fri February 2026 (Whenever you chose to come to office)</p>
+                <p><strong>🕙 Time:</strong> 10:00 AM to 6:00 PM</p>
+                <p><strong>📍 Place:</strong> It's a surprise.</p>
+            </div>
+            <h3 style="color: var(--forest);">It's a Date Then ❤️</h3>
+        </div>
+    </div>
+
+    <!-- Popups for "No" -->
+    <div class="modal" id="noModal">
+        <div class="modal-content">
+            <p id="modalText" style="font-size: 1.1rem; line-height: 1.5;"></p>
+            <button onclick="closeModal()" style="background: var(--pista-main); margin-top: 15px;">I'll think about it...</button>
+        </div>
+    </div>
+
+    <script>
+        const noMessages = [
+            "I know I sleep early and am very bad at holding up conversations after 2 in the night. I'm sooo sorryyy. Pleasseee be my Valentine.",
+            "I know I rage bait you often. It's because you're too cute when you are angry. Pleasseeeee say yes.",
+            "I know I am having a lot on my plate lately. Job, Family, household chores, etc. I was not able to spend much time with you. I'm sorry. Pleaaaseeee say yes."
+        ];
+        let noIndex = 0;
+
+        const introLines = [
+            "Good Morning Sunshine!! 👋🏾",
+            "Do you know which month this is?",
+            "You're right! It's February",
+            "It's the month of Valentinesssss",
+            "Ohh, you have a mail btw"
+        ];
+
+        // Background flowers
+        const garden = document.getElementById('flowerGarden');
+        const petalColors = ['#f8bbd0', '#f48fb1', '#fce4ec', '#ffffff'];
+
+        for(let i = 0; i < 30; i++) {
+            const flower = document.createElement('div');
+            flower.className = 'flower';
+            flower.style.left = Math.random() * 100 + '%';
+            flower.style.top = Math.random() * 100 + '%';
+            flower.style.animationDelay = (Math.random() * 5) + 's';
+            flower.style.opacity = Math.random() * 0.7 + 0.3;
+            
+            const color = petalColors[Math.floor(Math.random() * petalColors.length)];
+            for(let j = 0; j < 4; j++) {
+                const petal = document.createElement('div');
+                petal.className = 'petal';
+                petal.style.background = color;
+                petal.style.transform = `rotate(${j * 90}deg)`;
+                flower.appendChild(petal);
+            }
+            
+            const center = document.createElement('div');
+            center.className = 'center';
+            flower.appendChild(center);
+            garden.appendChild(flower);
+        }
+
+        // Sequential text reveal
+        async function startIntro() {
+            const introEl = document.getElementById('intro');
+            const envContainer = document.getElementById('envContainer');
+            
+            for (let i = 0; i < introLines.length; i++) {
+                introEl.style.opacity = 0;
+                await new Promise(r => setTimeout(r, 500));
+                introEl.innerText = introLines[i];
+                introEl.style.opacity = 1;
+                await new Promise(r => setTimeout(r, 3000));
+            }
+
+            envContainer.classList.add('visible');
+        }
+
+        window.onload = startIntro;
+
+        function openEnvelope() {
+            document.getElementById('env').classList.add('open');
+        }
+
+        function onNo(e) {
+            e.stopPropagation();
+            const modal = document.getElementById('noModal');
+            const text = document.getElementById('modalText');
+            
+            text.innerText = noMessages[noIndex];
+            noIndex = (noIndex + 1) % noMessages.length;
+            
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('noModal').style.display = 'none';
+        }
+
+        async function onYes(e) {
+            e.stopPropagation();
+            
+            // 1. Hide the question
+            document.getElementById('interactionLayer').style.display = 'none';
+            
+            // 2. Show the "Thank You" layer
+            const thanksLayer = document.getElementById('thankYouLayer');
+            thanksLayer.style.display = 'flex';
+            
+            // 3. Start Emoji Rain
+            launchEmojiRain();
+
+            // 4. Wait for 4 seconds before showing Save the Date
+            await new Promise(r => setTimeout(r, 4000));
+            
+            // 5. Transition to final Save the Date
+            thanksLayer.style.display = 'none';
+            document.getElementById('successLayer').style.display = 'flex';
+            document.getElementById('successCard').style.display = 'block';
+        }
+
+        function launchEmojiRain() {
+            const emojis = ['😊', '🥰', '😘', '😚', '💖', '✨', '💐', '💓'];
+            
+            // Heavy rain (100 emojis over 4 seconds)
+            for(let i = 0; i < 100; i++) {
+                setTimeout(() => {
+                    const emoji = document.createElement('div');
+                    emoji.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                    emoji.style.position = 'fixed';
+                    emoji.style.left = Math.random() * 100 + 'vw';
+                    emoji.style.top = '-50px';
+                    emoji.style.fontSize = (Math.random() * 30 + 20) + 'px';
+                    emoji.style.zIndex = '2000';
+                    emoji.style.transition = 'transform 3s linear, opacity 3s';
+                    document.body.appendChild(emoji);
+                    
+                    setTimeout(() => {
+                        // Random drift left or right
+                        const drift = (Math.random() - 0.5) * 200;
+                        emoji.style.transform = `translate(${drift}px, 110vh) rotate(${Math.random() * 720}deg)`;
+                        emoji.style.opacity = '0';
+                    }, 50);
+                    
+                    setTimeout(() => emoji.remove(), 3500);
+                }, i * 40); // Spawn every 40ms for a dense rain
+            }
+        }
+    </script>
+</body>
+</html>
